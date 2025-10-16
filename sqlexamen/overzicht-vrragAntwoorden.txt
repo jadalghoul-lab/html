@@ -1,0 +1,163 @@
+Vraag 1//
+
+SELECT * FROM staff;
+
+
+Vraag 2//
+
+SELECT city_id, city FROM city;
+
+vraag 3//
+
+SELECT * FROM customer  WHERE customer.active = 1;
+
+
+vraag 4 //
+
+SELECT *
+FROM payment
+WHERE DATE(payment_date) BETWEEN '2005-07-01' AND '2005-07-31';
+
+
+vraag 5 //
+
+SELECT r.*
+FROM rental AS r
+ORDER BY r.rental_date DESC
+    LIMIT 15;
+
+vraag 6 //
+
+SELECT * FROM customer
+ORDER BY last_name ASC, first_name ASC
+    LIMIT 20;
+
+
+vraag 7 //
+
+INSERT INTO language (name, last_update) VALUES ('Arabic', NOW());
+
+
+vraag 8 //
+
+
+INSERT INTO language (name) VALUES ('Spanish');
+INSERT INTO language (name) VALUES ('French');
+
+ vraag 9 //
+
+SELECT c.first_name, c.last_name, ci.city FROM customer AS c LEFT JOIN address AS a ON c.address_id = a.address_id LEFT JOIN city AS ci ON a.city_id = ci.city_id;
+
+
+vraag 10 //
+
+SELECT s.store_id, st.first_name, st.last_name, a.address FROM store s LEFT JOIN staff st ON s.manager_staff_id = st.staff_id LEFT JOIN address a ON s.address_id = a.address_id;
+
+
+vraag 11//
+
+
+SELECT s.store_id, COUNT(p.amount) AS total_rental_amount
+FROM payment p
+         Left JOIN rental r ON p.rental_id = r.rental_id
+         left JOIN inventory i ON r.inventory_id = i.inventory_id
+         left JOIN store s ON i.store_id = s.store_id
+WHERE YEAR(r.rental_date) = 2005
+GROUP BY s.store_id
+ORDER BY total_rental_amount DESC;
+
+
+
+vraag 12 //
+
+SELECT c.customer_id, SUM(p.amount) AS total_paid
+FROM customer c
+         left JOIN payment p ON c.customer_id = p.customer_id
+GROUP BY c.customer_id
+HAVING SUM(p.amount) > 100
+ORDER BY total_paid DESC;
+
+
+vraag 13//
+
+CREATE VIEW klant_count_per_city AS
+SELECT
+    ci.city_id,
+    ci.city,
+    COUNT(cu.customer_id) AS customer_count
+FROM
+    city ci
+        JOIN
+    address a ON ci.city_id = a.city_id
+        JOIN
+    customer cu ON a.address_id = cu.address_id
+GROUP BY
+    ci.city_id, ci.city;
+
+
+Vraag 14 //
+
+DROP PROCEDURE IF EXISTS countRentFilmBYcustomer;
+DELIMITER //
+CREATE PROCEDURE countRentFilmBYcustomer(IN p_first_name VARCHAR(255), IN p_last_name VARCHAR(255), OUT o_rental_count DECIMAL(5,0))
+
+BEGIN
+SELECT COUNT(c.customer_id) INTO o_rental_count
+FROM customer c
+WHERE c.first_name = p_first_name AND c.last_name = p_last_name;
+END //
+
+DELIMITER ;
+
+
+SET @uitgegeven = 0;
+SET @first_name = 'MARY';
+SET @last_name = 'SMITH';
+CALL countRentFilmBYcustomer(@first_name,@last_name, @uitgegeven);
+SELECT @uitgegeven as aantal_films;
+
+
+
+
+vraag 15 //
+
+CREATE DATABASE test_database;
+
+
+USE test_database;
+
+
+CREATE TABLE developer (
+                           developer_id INT AUTO_INCREMENT PRIMARY KEY,
+                           first_name VARCHAR(255) NOT NULL,
+                           last_name VARCHAR(255) NOT NULL,
+                           email VARCHAR(255) NOT NULL UNIQUE
+)ENGINE=InnoDB;
+
+
+CREATE TABLE project (
+                         project_id INT AUTO_INCREMENT PRIMARY KEY,
+                         name VARCHAR(255) NOT NULL
+)ENGINE=InnoDB;
+
+CREATE TABLE project_developer (
+                                   developer_id INT,
+                                   project_id INT,
+                                   role VARCHAR(50),
+                                   PRIMARY KEY (developer_id, project_id),
+                                   FOREIGN KEY (developer_id) REFERENCES developer(developer_id),
+                                   FOREIGN KEY (project_id) REFERENCES project(project_id)
+)ENGINE=InnoDB;
+
+
+
+
+
+
+
+
+
+
+
+
+
